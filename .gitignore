@@ -1,0 +1,31 @@
+# Java / Maven
+backend/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Ambiente
+.env
+*.local
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Sistema
+Thumbs.db
+.DS_Store
+
+# Dados locais (anexos, dumps)
+data/
+
+# Artefatos de teste
+frontend/playwright-report/
+frontend/test-results/
+backend/.superpowers/

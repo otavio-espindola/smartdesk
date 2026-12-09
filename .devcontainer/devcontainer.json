@@ -1,0 +1,22 @@
+{
+  "name": "SmartDesk",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "installMaven": "true"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [5173, 8080, 5432],
+  "portsAttributes": {
+    "5173": { "label": "SmartDesk (SPA)" },
+    "8080": { "label": "SmartDesk API / Swagger" },
+    "5432": { "label": "PostgreSQL" }
+  },
+  "postCreateCommand": "echo 'Tudo pronto. Rode: docker compose up --build'",
+  "remoteUser": "codespace"
+}

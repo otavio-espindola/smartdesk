@@ -1,0 +1,196 @@
+# SmartDesk
+
+Central de atendimento (helpdesk) com **IA assistiva**: clientes abrem e acompanham
+chamados, atendentes gerenciam a fila e administradores medem o serviço.
+
+Projeto pessoal de portfólio: sistema completo, porém sem a complexidade operacional
+de um produto empresarial. Backend Java + Spring Boot, frontend Vue 3 + TypeScript,
+PostgreSQL, autenticação JWT e IA com aprovação humana.
+
+## Funcionalidades
+
+**Usuários e acesso**
+- Três perfis: administrador, atendente e cliente (auto-cadastro só de cliente).
+- JWT de curta duração + refresh token rotativo em cookie `httpOnly`.
+- Ativação/desativação e troca de perfil com efeito imediato.
+- Rate limit de login e senhas com BCrypt.
+
+**Chamados**
+- Abertura com título, descrição, categoria, prioridade e anexos.
+- Protocolo `SD-ANO-NÚMERO`, fila com filtros, busca e paginação.
+- Ciclo de vida: `ABERTO → EM_ATENDIMENTO → AGUARDANDO_CLIENTE → RESOLVIDO → FECHADO`,
+  com cancelamento, reabertura (cliente em até 7 dias) e fechamento automático após
+  7 dias resolvido.
+- Mensagens públicas e notas internas, anexos com download autenticado.
+- Histórico/auditoria de cada alteração, append-only garantido por trigger no Postgres.
+
+**Indicadores**
+- Total, abertos, resolvidos, cancelados, tempo médio de resolução.
+- Chamados por categoria, desempenho por atendente, evolução mensal.
+- Atrasados, em risco (vencem em 24h) e cumprimento de SLA.
+- Taxa de aceite das sugestões de IA.
+
+**Inteligência artificial**
+- Classificação automática de categoria e estimativa de urgência.
+- Sugestão de resposta e resumo do atendimento.
+- Toda sugestão passa por aceite humano; a IA nunca aplica decisões sozinha.
+- Provedor `mock` para demo/testes e integração com qualquer API compatível com OpenAI.
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Backend | Java 21, Spring Boot 3.5 (Web, Security, Data JPA, Validation), Flyway |
+| Banco | PostgreSQL 16 |
+| Frontend | Vue 3, TypeScript, Vite, Pinia, Vue Router, PrimeVue, ECharts |
+| IA | Spring AI-free: `AiProvider` + API compatível com OpenAI |
+| Testes | JUnit 5, Mockito, Testcontainers, ArchUnit, Vitest, Playwright |
+| Infra | Docker Compose, GitHub Actions, Dev Container (Codespaces) |
+
+## Arquitetura
+
+```
+Vue SPA (Vite · Pinia · PrimeVue · ECharts)
+        │  JSON/HTTPS · JWT
+Spring Boot — monólito modular (pacotes por domínio)
+  auth · users · tickets · ai · analytics · audit · common · config
+        │  JPA + Flyway
+PostgreSQL 16
+
+IA: AiProvider ── openai-compatible (OpenAI/Groq/OpenRouter/Ollama)
+               └─ mock determinístico (demo offline)
+```
+
+```
+smartdesk/
+├─ backend/                  Spring Boot
+│  ├─ src/main/java/com/smartdesk/{auth,users,tickets,ai,analytics,audit,common,config,seed}
+│  ├─ src/main/resources/db/migration/   Flyway (V1..V3)
+│  ├─ src/main/resources/prompts/        prompts versionados
+│  └─ src/test/java/                    unitários, integração (Testcontainers), ArchUnit
+├─ frontend/                 Vue 3 + TS
+│  ├─ src/api · stores · router · components · layouts · views
+│  ├─ tests/unit/            Vitest
+│  └─ e2e/                   Playwright
+├─ docs/adr/                 decisões de arquitetura
+├─ .devcontainer/            Codespaces
+└─ docker-compose.yml
+```
+
+Mais detalhes nas [ADRs](docs/adr/README.md).
+
+## Como rodar
+
+### Opção 1 — Codespaces (GitHub)
+
+1. Suba o repositório para o GitHub.
+2. **Code → Codespaces → Create codespace**. O `.devcontainer` já instala Java 21, Node 22 e Docker.
+3. No terminal:
+
+```bash
+docker compose up --build
+```
+
+4. Na aba **Ports**, abra a porta `5173` (SPA). A API e o Swagger ficam na `8080`.
+
+> O site "hospedado" no Codespace é uma demo: para de responder quando o Codespace para.
+> Os dados sobrevivem enquanto o Codespace existir (volumes nomeados).
+
+### Opção 2 — Docker Compose local
+
+Pré-requisitos: Docker + Docker Compose.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- SPA: http://localhost:5173
+- API: http://localhost:8080
+- Swagger: http://localhost:8080/swagger-ui.html
+- PostgreSQL: `localhost:5432` (`smartdesk` / `smartdesk`)
+
+### Opção 3 — Desenvolvimento sem containers
+
+Requer Java 21, Maven, Node 22 e um PostgreSQL 16 acessível.
+
+```bash
+# banco
+docker compose up -d db
+
+# backend
+cd backend
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# ou: SEED_ENABLED=true mvn spring-boot:run
+
+# frontend (outro terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+O Vite faz proxy de `/api` para `http://localhost:8080`.
+
+## Contas de demonstração
+
+Com `SEED_ENABLED=true` (padrão do Docker Compose), o banco é populado com 6 meses de
+histórico (~180 chamados). Senha de todos: **`SmartDesk@123`**.
+
+| Perfil | E-mail |
+|---|---|
+| Administrador | `admin@smartdesk.dev` |
+| Atendente | `bruno@smartdesk.dev` (também carla, diego, elisa, felipe) |
+| Cliente | `joao@cliente.dev` (e mais 11 clientes) |
+
+O seed só roda em banco vazio.
+
+## Configuração de IA
+
+```env
+AI_PROVIDER=mock        # padrão da demo; sem chave de API
+AI_BASE_URL=https://api.openai.com/v1
+AI_API_KEY=             # obrigatória quando AI_PROVIDER != mock
+AI_MODEL=gpt-4o-mini
+```
+
+Para usar um modelo real, defina `AI_PROVIDER=openai` (qualquer endpoint compatível com
+o formato de chat da OpenAI) e `AI_API_KEY`. Nada é aplicado sem o aceite do atendente.
+
+## Testes
+
+```bash
+# backend: unitários + integração (Testcontainers exige Docker) + ArchUnit
+cd backend && mvn verify
+
+# frontend: unitários
+cd frontend && npm run test:unit -- --run
+
+# frontend: e2e (exige a stack rodando em http://localhost:5173)
+cd frontend && npm run test:e2e
+```
+
+Sem Docker, os testes de integração são automaticamente ignorados
+(`@Testcontainers(disabledWithoutDocker = true)`) e `mvn verify` continua passando.
+
+## Documentação da API
+
+Com o backend no ar: [Swagger UI](http://localhost:8080/swagger-ui.html) e o OpenAPI em
+`/v3/api-docs`. Autentique-se em `POST /api/v1/auth/login` e use o access token como
+Bearer no Swagger.
+
+## Decisões e limitações
+
+- SLA conta horas corridas a partir da abertura, com prazo por prioridade
+  (Crítica 4h, Alta 8h, Média 24h, Baixa 72h), configurável pelo admin.
+- Sem "esqueci minha senha", verificação de e-mail ou notificações externas.
+- Anexos em disco local (volume), sem antivírus; download sempre autenticado.
+- IA em `mock` por padrão; a base de conhecimento com RAG fica no roadmap.
+- Interface em pt-BR, sem i18n.
+- Single tenant, sem SSO ou login social.
+
+## Roadmap
+
+- Base de conhecimento + RAG (pgvector) com citação da fonte na resposta sugerida.
+- Notificações por e-mail.
+- Exportação de indicadores em CSV.
+- Deploy público de demonstração (Render/Fly + Neon + storage S3/R2).
