@@ -5,11 +5,7 @@
     "ghcr.io/devcontainers/features/java:1": {
       "version": "21",
       "installMaven": "true"
-    },
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "22"
-    },
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    }
   },
   "forwardPorts": [5173, 8080, 5432],
   "portsAttributes": {
