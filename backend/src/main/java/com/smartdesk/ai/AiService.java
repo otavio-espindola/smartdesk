@@ -11,11 +11,8 @@ import com.smartdesk.common.api.ApiException;
 import com.smartdesk.config.AppProperties;
 import com.smartdesk.tickets.Category;
 import com.smartdesk.tickets.CategoryRepository;
-import com.smartdesk.tickets.MessageVisibility;
 import com.smartdesk.tickets.SlaService;
 import com.smartdesk.tickets.Ticket;
-import com.smartdesk.tickets.TicketMessage;
-import com.smartdesk.tickets.TicketMessageRepository;
 import com.smartdesk.tickets.TicketPriority;
 import com.smartdesk.tickets.TicketRepository;
 import com.smartdesk.tickets.TicketService;
@@ -31,7 +28,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -43,26 +39,24 @@ public class AiService {
     private final AppProperties properties;
     private final AiSuggestionRepository suggestions;
     private final TicketRepository tickets;
-    private final TicketMessageRepository messages;
     private final CategoryRepository categories;
     private final AuditService auditService;
-    private final PromptService prompts;
+    private final AiPromptBuilder promptBuilder;
     private final ObjectMapper objectMapper;
     private final SlaService slaService;
     private final TicketService ticketService;
 
     public AiService(AiProvider provider, AppProperties properties, AiSuggestionRepository suggestions,
-                     TicketRepository tickets, TicketMessageRepository messages, CategoryRepository categories,
-                     AuditService auditService, PromptService prompts, ObjectMapper objectMapper,
+                     TicketRepository tickets, CategoryRepository categories,
+                     AuditService auditService, AiPromptBuilder promptBuilder, ObjectMapper objectMapper,
                      SlaService slaService, TicketService ticketService) {
         this.provider = provider;
         this.properties = properties;
         this.suggestions = suggestions;
         this.tickets = tickets;
-        this.messages = messages;
         this.categories = categories;
         this.auditService = auditService;
-        this.prompts = prompts;
+        this.promptBuilder = promptBuilder;
         this.objectMapper = objectMapper;
         this.slaService = slaService;
         this.ticketService = ticketService;
@@ -153,8 +147,8 @@ public class AiService {
     // ---------- geração ----------
 
     private AiSuggestion createSuggestion(AuthUser actor, Ticket ticket, AiSuggestionKind kind) {
-        String systemPrompt = systemPrompt(kind);
-        String userPrompt = userPrompt(kind, ticket);
+        String systemPrompt = promptBuilder.systemPrompt(kind);
+        String userPrompt = promptBuilder.userPrompt(kind, ticket);
 
         String raw;
         try {
@@ -181,49 +175,6 @@ public class AiService {
                     Map.of("kind", kind.name(), "suggestionId", suggestion.getId().toString()));
         }
         return suggestion;
-    }
-
-    private String systemPrompt(AiSuggestionKind kind) {
-        return switch (kind) {
-            case CLASSIFICACAO -> prompts.render("classify", Map.of("categories", categoryList()));
-            case PRIORIDADE -> prompts.load("priority");
-            case RESPOSTA -> prompts.load("reply");
-            case RESUMO -> prompts.load("summary");
-        };
-    }
-
-    private String categoryList() {
-        return categories.findByActiveTrueOrderByNameAsc().stream()
-                .map(category -> "- " + category.getName() + ": "
-                        + (category.getDescription() == null ? "" : category.getDescription()))
-                .collect(Collectors.joining("\n"));
-    }
-
-    private String userPrompt(AiSuggestionKind kind, Ticket ticket) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Chamado ").append(ticket.getProtocol()).append('\n');
-        sb.append("Título: ").append(ticket.getTitle()).append('\n');
-        sb.append("Categoria atual: ")
-                .append(ticket.getCategory() == null ? "não definida" : ticket.getCategory().getName()).append('\n');
-        sb.append("Prioridade atual: ").append(ticket.getPriority()).append('\n');
-        sb.append("Estado atual: ").append(ticket.getStatus()).append("\n\n");
-        sb.append("Descrição:\n").append(truncate(ticket.getDescription(), 6000)).append('\n');
-
-        if (kind == AiSuggestionKind.RESPOSTA || kind == AiSuggestionKind.RESUMO) {
-            sb.append("\nHistórico de mensagens:\n");
-            for (TicketMessage message : messages.findByTicketIdOrderByCreatedAtAsc(ticket.getId())) {
-                sb.append('[').append(message.getCreatedAt()).append("] ")
-                        .append(message.getAuthor().getName())
-                        .append(message.getVisibility() == MessageVisibility.INTERNA ? " (nota interna)" : "")
-                        .append(": ").append(truncate(message.getBody(), 1200)).append('\n');
-            }
-        }
-        if (kind == AiSuggestionKind.RESPOSTA) {
-            sb.append("\nEscreva a resposta em nome de ")
-                    .append(ticket.getAssignee() == null ? "um atendente do SmartDesk" : ticket.getAssignee().getName())
-                    .append('.');
-        }
-        return truncate(sb.toString(), 12000);
     }
 
     private String normalize(AiSuggestionKind kind, String raw, Ticket ticket) {
