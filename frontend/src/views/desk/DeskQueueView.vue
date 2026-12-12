@@ -78,23 +78,23 @@ function openTicket(event: { data: TicketSummary }): void {
     <div class="card">
       <DataTable :value="store.list" :loading="store.loading" data-key="id" striped-rows
                  selection-mode="single" @row-click="openTicket">
-        <Column header="Protocolo" style="min-width: 130px">
+        <Column header="Protocolo" style="min-width: 118px">
           <template #body="{ data }"><span class="protocol">{{ data.protocol }}</span></template>
         </Column>
-        <Column field="title" header="Assunto" />
-        <Column header="Solicitante" style="min-width: 150px">
+        <Column field="title" header="Assunto" style="min-width: 210px" />
+        <Column header="Solicitante" style="min-width: 128px">
           <template #body="{ data }"><span class="small">{{ data.requester.name }}</span></template>
         </Column>
-        <Column header="Status" style="min-width: 150px">
+        <Column header="Status" style="min-width: 132px">
           <template #body="{ data }"><StatusTag :status="data.status" /></template>
         </Column>
-        <Column header="Prioridade" style="min-width: 110px">
+        <Column header="Prioridade" style="min-width: 100px">
           <template #body="{ data }"><PriorityTag :priority="data.priority" /></template>
         </Column>
-        <Column header="Responsável" style="min-width: 130px">
+        <Column header="Responsável" style="min-width: 120px">
           <template #body="{ data }"><span class="small">{{ data.assignee?.name ?? '—' }}</span></template>
         </Column>
-        <Column header="SLA" style="min-width: 160px">
+        <Column header="SLA" style="min-width: 146px">
           <template #body="{ data }">
             <div class="tag-row">
               <Tag v-if="data.overdue" value="Atrasado" severity="danger" />
@@ -102,7 +102,7 @@ function openTicket(event: { data: TicketSummary }): void {
             </div>
           </template>
         </Column>
-        <Column header="" style="width: 90px">
+        <Column header="" style="width: 76px">
           <template #body="{ data }">
             <Button label="Atender" size="small" text @click.stop="router.push(`/desk/tickets/${data.id}`)" />
           </template>

@@ -192,6 +192,13 @@ a:hover {
   gap: 10px;
 }
 
+.user-chip .p-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  flex: 0 0 28px;
+}
+
 .avatar {
   width: 34px;
   height: 34px;
@@ -316,6 +323,10 @@ a:hover {
 
 .toolbar .spacer {
   flex: 1;
+}
+
+.toolbar .p-inputtext {
+  min-width: 240px;
 }
 
 .grid-2 {
@@ -925,6 +936,17 @@ a:hover {
   border-radius: 3px;
 }
 
+.p-button.p-button-icon-only {
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  flex: 0 0 2.2rem;
+}
+
+.p-button.p-button-icon-only.p-button-rounded {
+  border-radius: 3px !important;
+}
+
 .p-button.p-button-text:enabled:hover,
 .p-button.p-button-text:enabled:focus {
   background: var(--sd-accent-soft);
@@ -1044,7 +1066,7 @@ a:hover {
 }
 
 .p-datatable .p-datatable-tbody > tr {
-  background: transparent;
+  background: transparent !important;
 }
 
 .p-datatable .p-datatable-tbody > tr > td {
@@ -1084,40 +1106,41 @@ a:hover {
   background: transparent !important;
   border: 1px solid currentColor;
   border-radius: 2px;
-  padding: 1px 6px;
-  font-size: 0.58rem;
+  padding: 1px 5px;
+  font-size: 0.55rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  line-height: 1.6;
+  line-height: 1.7;
+  white-space: nowrap;
 }
 
 .p-tag .p-tag-value {
   line-height: inherit;
 }
 
-.p-tag-success {
-  color: var(--sd-success);
+.p-tag.p-tag-success {
+  color: var(--sd-success) !important;
 }
 
-.p-tag-info {
-  color: var(--sd-info);
+.p-tag.p-tag-info {
+  color: var(--sd-info) !important;
 }
 
-.p-tag-warn {
-  color: var(--sd-warning);
+.p-tag.p-tag-warn {
+  color: var(--sd-warning) !important;
 }
 
-.p-tag-danger {
-  color: var(--sd-danger);
+.p-tag.p-tag-danger {
+  color: var(--sd-danger) !important;
 }
 
-.p-tag-secondary {
-  color: var(--sd-muted);
+.p-tag.p-tag-secondary {
+  color: var(--sd-muted) !important;
 }
 
-.p-tag-contrast {
-  color: var(--sd-ink);
+.p-tag.p-tag-contrast {
+  color: var(--sd-ink) !important;
 }
 
 /* ---------- PrimeVue: progresso, dialogo, toast ---------- */

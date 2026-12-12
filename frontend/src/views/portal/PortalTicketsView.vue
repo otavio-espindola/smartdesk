@@ -66,20 +66,20 @@ async function open(id: string): Promise<void> {
       </div>
 
       <DataTable :value="store.list" :loading="store.loading" data-key="id" striped-rows>
-        <Column header="Protocolo" style="min-width: 130px">
+        <Column header="Protocolo" style="min-width: 118px">
           <template #body="{ data }"><span class="protocol">{{ data.protocol }}</span></template>
         </Column>
-        <Column field="title" header="Assunto" />
-        <Column header="Status" style="min-width: 150px">
+        <Column field="title" header="Assunto" style="min-width: 240px" />
+        <Column header="Status" style="min-width: 136px">
           <template #body="{ data }"><StatusTag :status="data.status" /></template>
         </Column>
-        <Column header="Prioridade" style="min-width: 110px">
+        <Column header="Prioridade" style="min-width: 104px">
           <template #body="{ data }"><PriorityTag :priority="data.priority" /></template>
         </Column>
-        <Column header="Atualizado" style="min-width: 150px">
+        <Column header="Atualizado" style="min-width: 140px">
           <template #body="{ data }"><span class="muted small">{{ formatDateTime(data.updatedAt) }}</span></template>
         </Column>
-        <Column header="" style="width: 90px">
+        <Column header="" style="width: 76px">
           <template #body="{ data }">
             <Button label="Abrir" size="small" text @click="open(data.id)" />
           </template>
