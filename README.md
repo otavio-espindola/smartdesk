@@ -84,17 +84,32 @@ Mais detalhes nas [ADRs](docs/adr/README.md).
 ### Opção 1 — Codespaces (GitHub)
 
 1. Suba o repositório para o GitHub.
-2. **Code → Codespaces → Create codespace**. O `.devcontainer` já instala Java 21, Node 22 e Docker.
+2. **Code → Codespaces → Create codespace**. O `.devcontainer` usa a imagem universal (Node e Docker já inclusos) e instala Java 21 + Maven.
 3. No terminal:
 
 ```bash
-docker compose up --build
+cp .env.example .env
+docker compose up -d --build
 ```
 
 4. Na aba **Ports**, abra a porta `5173` (SPA). A API e o Swagger ficam na `8080`.
+5. Para link público de demo: `gh codespace ports visibility 5173:public -c <codespace>` (ou botão direito na porta → Port Visibility → Public).
+
+> **Ao abrir a URL pública pela primeira vez**, o GitHub mostra o aviso
+> *"Codespaces Access Port — You are about to access a development port..."*.
+> Clique em **Continue** — sem isso o site não carrega.
+
+> **CORS:** o navegador envia `Origin` em todo `POST`, inclusive same-origin. Por isso
+> `CORS_ALLOWED_ORIGINS` precisa incluir o domínio público do Codespace.
+> O padrão `https://*.app.github.dev` já vem no `.env.example` e no `docker-compose.yml`.
+> Se você já tinha um `.env` antigo, atualize essa linha e recrie o backend:
+> ```bash
+> docker compose up -d --force-recreate backend
+> ```
 
 > O site "hospedado" no Codespace é uma demo: para de responder quando o Codespace para.
-> Os dados sobrevivem enquanto o Codespace existir (volumes nomeados).
+> Os dados sobrevivem enquanto o Codespace existir (volumes nomeados). Ao reiniciar o
+> Codespace, rode `docker compose up -d` (as imagens já estão em cache).
 
 ### Opção 2 — Docker Compose local
 
