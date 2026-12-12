@@ -38,6 +38,10 @@ public class LocalStorageService implements StorageService {
 
     @Override
     public byte[] load(String key) {
+        if (key == null || key.isBlank() || key.contains("/") || key.contains("\\")
+                || key.contains(".")) {
+            throw ApiException.notFound("Anexo não encontrado");
+        }
         Path path = root.resolve(key).normalize();
         if (!path.startsWith(root)) {
             throw ApiException.notFound("Anexo não encontrado");

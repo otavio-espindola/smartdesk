@@ -2,6 +2,7 @@ package com.smartdesk.tickets;
 
 import com.smartdesk.audit.AuditService;
 import com.smartdesk.common.api.ApiException;
+import com.smartdesk.common.storage.AttachmentTypeDetector;
 import com.smartdesk.common.storage.StorageService;
 import com.smartdesk.tickets.TicketDtos.AssignTicketRequest;
 import com.smartdesk.users.AuthUser;
@@ -35,6 +36,7 @@ class TicketAssignmentRulesTest {
             mock(AuditService.class),
             users,
             mock(StorageService.class),
+            mock(AttachmentTypeDetector.class),
             mock(ApplicationEventPublisher.class));
 
     @Test

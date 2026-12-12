@@ -3,6 +3,7 @@ package com.smartdesk.tickets;
 import com.smartdesk.audit.AuditService;
 import com.smartdesk.common.api.ApiException;
 import com.smartdesk.common.api.PageResponse;
+import com.smartdesk.common.storage.AttachmentTypeDetector;
 import com.smartdesk.common.storage.StorageService;
 import com.smartdesk.tickets.TicketDtos.AddMessageRequest;
 import com.smartdesk.tickets.TicketDtos.AssignTicketRequest;
@@ -43,20 +44,6 @@ public class TicketService {
 
     private static final Duration REOPEN_WINDOW = Duration.ofDays(7);
     private static final long MAX_ATTACHMENT_SIZE = 10L * 1024 * 1024;
-    private static final Set<String> ALLOWED_ATTACHMENT_TYPES = Set.of(
-            "application/pdf",
-            "image/png",
-            "image/jpeg",
-            "image/gif",
-            "image/webp",
-            "text/plain",
-            "text/csv",
-            "application/msword",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            "application/vnd.ms-excel",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "application/zip"
-    );
 
     private final TicketRepository tickets;
     private final TicketMessageRepository messages;
@@ -68,6 +55,7 @@ public class TicketService {
     private final AuditService auditService;
     private final UserService userService;
     private final StorageService storageService;
+    private final AttachmentTypeDetector attachmentTypeDetector;
     private final ApplicationEventPublisher events;
 
     public TicketService(TicketRepository tickets, TicketMessageRepository messages,
@@ -75,6 +63,7 @@ public class TicketService {
                          SlaService slaService, TicketStatusMachine statusMachine,
                          ProtocolService protocolService, AuditService auditService,
                          UserService userService, StorageService storageService,
+                         AttachmentTypeDetector attachmentTypeDetector,
                          ApplicationEventPublisher events) {
         this.tickets = tickets;
         this.messages = messages;
@@ -86,6 +75,7 @@ public class TicketService {
         this.auditService = auditService;
         this.userService = userService;
         this.storageService = storageService;
+        this.attachmentTypeDetector = attachmentTypeDetector;
         this.events = events;
     }
 
@@ -341,7 +331,10 @@ public class TicketService {
         if (ticket.isTerminal()) {
             throw ApiException.conflict("Chamado encerrado");
         }
-        validateAttachment(file);
+        if (file.getSize() > MAX_ATTACHMENT_SIZE) {
+            throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo maior que o limite de 10 MB");
+        }
+        String normalizedType = attachmentTypeDetector.validateAndNormalize(file);
 
         boolean effectiveInternal = user.isStaff() && internal;
         String storageKey = storageService.store(file);
@@ -350,8 +343,8 @@ public class TicketService {
         attachment.setTicket(ticket);
         attachment.setUploadedBy(user);
         attachment.setStorageKey(storageKey);
-        attachment.setOriginalName(safeName(file));
-        attachment.setContentType(file.getContentType() == null ? "application/octet-stream" : file.getContentType());
+        attachment.setOriginalName(AttachmentTypeDetector.safeName(file.getOriginalFilename()));
+        attachment.setContentType(normalizedType);
         attachment.setSizeBytes(file.getSize());
         attachment.setInternal(effectiveInternal);
         attachments.save(attachment);
@@ -458,27 +451,6 @@ public class TicketService {
                     && ticket.getResolvedAt().plus(REOPEN_WINDOW).isAfter(Instant.now());
         }
         return false;
-    }
-
-    private void validateAttachment(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw ApiException.badRequest("Envie um arquivo");
-        }
-        if (file.getSize() > MAX_ATTACHMENT_SIZE) {
-            throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo maior que o limite de 10 MB");
-        }
-        String type = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
-        if (!ALLOWED_ATTACHMENT_TYPES.contains(type)) {
-            throw ApiException.badRequest("Tipo de arquivo não permitido: " + (type.isBlank() ? "desconhecido" : type));
-        }
-    }
-
-    private String safeName(MultipartFile file) {
-        String name = file.getOriginalFilename();
-        if (name == null || name.isBlank()) {
-            return "arquivo";
-        }
-        return java.nio.file.Paths.get(name).getFileName().toString();
     }
 
     private Specification<Ticket> buildSpecification(AuthUser me, TicketFilter filter) {
