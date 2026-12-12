@@ -45,11 +45,12 @@ public class AiService {
     private final ObjectMapper objectMapper;
     private final SlaService slaService;
     private final TicketService ticketService;
+    private final AiPayloadValidator payloadValidator;
 
     public AiService(AiProvider provider, AppProperties properties, AiSuggestionRepository suggestions,
                      TicketRepository tickets, CategoryRepository categories,
                      AuditService auditService, AiPromptBuilder promptBuilder, ObjectMapper objectMapper,
-                     SlaService slaService, TicketService ticketService) {
+                     SlaService slaService, TicketService ticketService, AiPayloadValidator payloadValidator) {
         this.provider = provider;
         this.properties = properties;
         this.suggestions = suggestions;
@@ -60,6 +61,7 @@ public class AiService {
         this.objectMapper = objectMapper;
         this.slaService = slaService;
         this.ticketService = ticketService;
+        this.payloadValidator = payloadValidator;
     }
 
     @Transactional
@@ -91,22 +93,32 @@ public class AiService {
 
     @Transactional
     public AiDecisionResponse accept(AuthUser me, UUID suggestionId) {
-        AiSuggestion suggestion = findSuggestion(suggestionId);
+        AiSuggestion suggestion = findSuggestionLocked(suggestionId);
         Ticket ticket = ticketService.getForStaff(me, suggestion.getTicket().getId());
         if (suggestion.getStatus() != AiSuggestionStatus.PENDENTE) {
             throw ApiException.conflict("Esta sugestão já foi avaliada");
         }
 
         JsonNode payload = parseJson(suggestion.getPayload());
+        if (!payloadValidator.validate(suggestion.getKind(), payload)) {
+            suggestion.setStatus(AiSuggestionStatus.INVALIDA);
+            throw ApiException.conflict("A sugestão não é válida e não pode ser aplicada");
+        }
         switch (suggestion.getKind()) {
             case CLASSIFICACAO -> {
                 String categoryId = payload.path("categoryId").asText("");
-                if (!categoryId.isBlank()) {
-                    try {
-                        categories.findById(UUID.fromString(categoryId)).ifPresent(ticket::setCategory);
-                    } catch (IllegalArgumentException ignored) {
-                        // payload inválido não deve derrubar o aceite
-                    }
+                if (categoryId.isBlank()) {
+                    suggestion.setStatus(AiSuggestionStatus.INVALIDA);
+                    throw ApiException.conflict("A categoria sugerida não é válida");
+                }
+                try {
+                    Category category = categories.findById(UUID.fromString(categoryId))
+                            .filter(Category::isActive)
+                            .orElseThrow(() -> ApiException.conflict("A categoria sugerida não está disponível"));
+                    ticket.setCategory(category);
+                } catch (IllegalArgumentException ex) {
+                    suggestion.setStatus(AiSuggestionStatus.INVALIDA);
+                    throw ApiException.conflict("A categoria sugerida não é válida");
                 }
                 auditService.log(me, ticket.getId(), "IA_ACEITA",
                         Map.of("kind", "CLASSIFICACAO", "suggestionId", suggestion.getId().toString()));
@@ -131,7 +143,7 @@ public class AiService {
 
     @Transactional
     public AiDecisionResponse reject(AuthUser me, UUID suggestionId) {
-        AiSuggestion suggestion = findSuggestion(suggestionId);
+        AiSuggestion suggestion = findSuggestionLocked(suggestionId);
         ticketService.getForStaff(me, suggestion.getTicket().getId());
         if (suggestion.getStatus() != AiSuggestionStatus.PENDENTE) {
             throw ApiException.conflict("Esta sugestão já foi avaliada");
@@ -164,8 +176,12 @@ public class AiService {
         AiSuggestion suggestion = new AiSuggestion();
         suggestion.setTicket(ticket);
         suggestion.setKind(kind);
-        suggestion.setStatus(AiSuggestionStatus.PENDENTE);
-        suggestion.setPayload(normalize(kind, raw, ticket));
+        String normalizedPayload = normalize(kind, raw, ticket);
+        JsonNode payload = parseJson(normalizedPayload);
+        suggestion.setStatus(payloadValidator.validate(kind, payload)
+                ? AiSuggestionStatus.PENDENTE
+                : AiSuggestionStatus.INVALIDA);
+        suggestion.setPayload(normalizedPayload);
         suggestion.setProvider(provider.name());
         suggestion.setModel("mock".equals(provider.name()) ? "mock" : properties.getAi().getModel());
         suggestions.save(suggestion);
@@ -250,6 +266,11 @@ public class AiService {
 
     private AiSuggestion findSuggestion(UUID id) {
         return suggestions.findById(id).orElseThrow(() -> ApiException.notFound("Sugestão não encontrada"));
+    }
+
+    private AiSuggestion findSuggestionLocked(UUID id) {
+        return suggestions.findLockedById(id)
+                .orElseThrow(() -> ApiException.notFound("Sugestão não encontrada"));
     }
 
     private AiSuggestionDto dto(AiSuggestion suggestion) {

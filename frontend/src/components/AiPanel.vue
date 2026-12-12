@@ -26,7 +26,8 @@ const endpoints: Record<AiSuggestionKind, string> = {
 const statusSeverity: Record<string, 'success' | 'info' | 'secondary' | 'warn' | 'danger' | 'contrast'> = {
   PENDENTE: 'info',
   ACEITA: 'success',
-  REJEITADA: 'secondary'
+  REJEITADA: 'secondary',
+  INVALIDA: 'danger'
 }
 
 async function load(): Promise<void> {
