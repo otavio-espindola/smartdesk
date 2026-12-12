@@ -92,7 +92,7 @@ function openTicket(event: { data: TicketSummary }): void {
           <template #body="{ data }"><PriorityTag :priority="data.priority" /></template>
         </Column>
         <Column header="Responsável" style="min-width: 120px">
-          <template #body="{ data }"><span class="small">{{ data.assignee?.name ?? '—' }}</span></template>
+          <template #body="{ data }"><span class="small">{{ data.assignee?.name ?? 'Sem responsável' }}</span></template>
         </Column>
         <Column header="SLA" style="min-width: 146px">
           <template #body="{ data }">

@@ -15,7 +15,7 @@ import AiPanel from '@/components/AiPanel.vue'
 import { api, errorMessage } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import { useTicketStore } from '@/stores/tickets'
-import type { Category, TicketEvent, TicketPriority, TicketStatus } from '@/api/types'
+import type { Category, PageResponse, TicketEvent, TicketPriority, TicketStatus, User } from '@/api/types'
 import { auditActionLabel, formatDateTime, priorityLabels, statusLabels } from '@/utils/format'
 
 const route = useRoute()
@@ -35,6 +35,8 @@ const error = ref('')
 const showCancel = ref(false)
 const cancelReason = ref('')
 const fileInput = ref<HTMLInputElement | null>(null)
+const staff = ref<User[]>([])
+const selectedAssignee = ref<string | null>(null)
 
 const ticket = computed(() => store.current?.ticket ?? null)
 const isAdmin = computed(() => auth.user?.role === 'ADMIN')
@@ -45,7 +47,10 @@ const visibilityOptions = [
   { label: 'Nota interna', value: 'INTERNA' }
 ]
 
-onMounted(load)
+onMounted(async () => {
+  await load()
+  await loadStaff()
+})
 
 async function load(): Promise<void> {
   try {
@@ -53,6 +58,7 @@ async function load(): Promise<void> {
     await store.fetchEvents(id)
     selectedCategory.value = store.current?.ticket.category?.id ?? null
     selectedPriority.value = store.current?.ticket.priority ?? null
+    selectedAssignee.value = store.current?.ticket.assignee?.id ?? null
   } catch (e) {
     error.value = errorMessage(e)
   }
@@ -62,6 +68,20 @@ async function load(): Promise<void> {
     } catch {
       // a lista de categorias pode ficar vazia sem impedir o atendimento
     }
+  }
+}
+
+async function loadStaff(): Promise<void> {
+  if (!isAdmin.value) {
+    return
+  }
+  try {
+    const { data } = await api.get<PageResponse<User>>('/admin/users', {
+      params: { active: true, size: 200, sort: 'name' }
+    })
+    staff.value = data.content.filter((user) => user.role !== 'CLIENTE')
+  } catch {
+    // a atribuição continua disponível para o próprio admin
   }
 }
 
@@ -78,6 +98,10 @@ async function execute(action: () => Promise<void>, summary: string): Promise<vo
 
 function assume(): Promise<void> {
   return execute(() => store.assign(id), 'Chamado assumido')
+}
+
+function assignTo(): Promise<void> {
+  return execute(() => store.assign(id, selectedAssignee.value), 'Responsável atualizado')
 }
 
 function setStatus(status: TicketStatus): Promise<void> {
@@ -242,8 +266,13 @@ function detail(event: TicketEvent, field: string): string {
               <div>{{ ticket.requester.name }}</div>
             </div>
             <div class="field" style="margin-bottom: 12px">
-              <label>Responsável</label>
-              <div>{{ ticket.assignee?.name ?? 'Não atribuído' }}</div>
+              <label for="assignee">Responsável</label>
+              <div v-if="isAdmin" class="toolbar">
+                <Select id="assignee" v-model="selectedAssignee" :options="staff" option-label="name"
+                        option-value="id" placeholder="Sem responsável" show-clear style="flex: 1" />
+                <Button label="Atribuir" icon="pi pi-user-edit" size="small" @click="assignTo" />
+              </div>
+              <div v-else>{{ ticket.assignee?.name ?? 'Não atribuído' }}</div>
             </div>
             <div class="field" style="margin-bottom: 12px">
               <label for="category">Categoria</label>

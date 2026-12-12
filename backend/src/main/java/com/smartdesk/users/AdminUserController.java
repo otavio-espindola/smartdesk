@@ -4,11 +4,13 @@ import com.smartdesk.common.api.PageResponse;
 import com.smartdesk.users.UserDtos.CreateUserRequest;
 import com.smartdesk.users.UserDtos.UpdateUserRequest;
 import com.smartdesk.users.UserDtos.UserResponse;
+import com.smartdesk.users.UserDtos.UserUpdateResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,12 +45,14 @@ public class AdminUserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse create(@Valid @RequestBody CreateUserRequest request) {
-        return userService.create(request);
+    public UserResponse create(@AuthenticationPrincipal AuthUser me,
+                               @Valid @RequestBody CreateUserRequest request) {
+        return userService.create(me, request);
     }
 
     @PatchMapping("/{id}")
-    public UserResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateUserRequest request) {
-        return userService.update(id, request);
+    public UserUpdateResponse update(@AuthenticationPrincipal AuthUser me, @PathVariable UUID id,
+                                     @Valid @RequestBody UpdateUserRequest request) {
+        return userService.update(me, id, request);
     }
 }

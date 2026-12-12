@@ -35,6 +35,9 @@ public final class UserDtos {
     ) {
     }
 
+    public record UserUpdateResponse(UserResponse user, int releasedTickets) {
+    }
+
     public record UpdateUserRequest(
             @Size(max = 120) String name,
             Role role,

@@ -228,13 +228,21 @@ public class TicketService {
         if (target.getRole() == Role.CLIENTE) {
             throw ApiException.badRequest("Um cliente não pode atender chamados");
         }
+        if (!target.isActive()) {
+            throw ApiException.badRequest("Um atendente inativo não pode receber chamados");
+        }
 
+        String previousAssignee = ticket.getAssignee() == null ? null : ticket.getAssignee().getName();
         ticket.setAssignee(target);
         if (ticket.getStatus() == TicketStatus.ABERTO) {
             applyStatus(ticket, TicketStatus.EM_ATENDIMENTO, user, "Chamado assumido por " + target.getName());
         }
-        auditService.log(me, ticket.getId(), "TICKET_ATRIBUIDO",
-                Map.of("assignee", target.getName()));
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("assignee", target.getName());
+        if (previousAssignee != null) {
+            details.put("previousAssignee", previousAssignee);
+        }
+        auditService.log(me, ticket.getId(), "TICKET_ATRIBUIDO", details);
         return summary(ticket);
     }
 

@@ -11,7 +11,7 @@ import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import { api, errorMessage } from '@/api/client'
-import type { PageResponse, Role, User } from '@/api/types'
+import type { PageResponse, Role, User, UserUpdateResponse } from '@/api/types'
 import { formatDate, roleLabel, roleLabels } from '@/utils/format'
 
 const toast = useToast()
@@ -38,6 +38,13 @@ const canSave = computed(() =>
   form.name.trim().length > 0 &&
   (editing.value ? true : form.email.trim().length > 0 && form.password.length >= 8)
 )
+const willLoseStaffAccess = computed(() => {
+  const current = editing.value
+  if (!current || current.role === 'CLIENTE') {
+    return false
+  }
+  return !form.active || form.role === 'CLIENTE'
+})
 
 onMounted(load)
 
@@ -80,12 +87,14 @@ function openEdit(user: User): void {
 
 async function save(): Promise<void> {
   try {
+    let releasedTickets = 0
     if (editing.value) {
-      await api.patch(`/admin/users/${editing.value.id}`, {
+      const { data } = await api.patch<UserUpdateResponse>(`/admin/users/${editing.value.id}`, {
         name: form.name,
         role: form.role,
         active: form.active
       })
+      releasedTickets = data.releasedTickets
     } else {
       await api.post('/admin/users', {
         name: form.name,
@@ -97,6 +106,14 @@ async function save(): Promise<void> {
     showDialog.value = false
     await load()
     toast.add({ severity: 'success', summary: 'Usuário salvo', life: 2000 })
+    if (releasedTickets > 0) {
+      toast.add({
+        severity: 'info',
+        summary: 'Chamados devolvidos à fila',
+        detail: `${releasedTickets} chamado(s) sem responsável agora podem ser assumidos pela equipe.`,
+        life: 5000
+      })
+    }
   } catch (e) {
     toast.add({ severity: 'error', summary: 'Erro', detail: errorMessage(e), life: 3500 })
   }
@@ -184,6 +201,10 @@ async function next(): Promise<void> {
           <label for="user-active">Ativo</label>
           <ToggleSwitch id="user-active" v-model="form.active" />
         </div>
+      </div>
+      <div v-if="willLoseStaffAccess" class="form-warning">
+        Ao desativar ou mudar o perfil para cliente, os chamados abertos deste usuário serão
+        devolvidos à fila sem responsável.
       </div>
       <template #footer>
         <Button label="Cancelar" severity="secondary" text @click="showDialog = false" />

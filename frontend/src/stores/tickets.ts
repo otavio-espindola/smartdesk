@@ -80,8 +80,8 @@ export const useTicketStore = defineStore('tickets', () => {
     await fetchOne(id)
   }
 
-  async function assign(id: string): Promise<void> {
-    await api.post(`/tickets/${id}/assign`, {})
+  async function assign(id: string, assigneeId?: string | null): Promise<void> {
+    await api.post(`/tickets/${id}/assign`, assigneeId ? { assigneeId } : {})
     await fetchOne(id)
   }
 

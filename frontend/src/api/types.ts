@@ -14,7 +14,7 @@ export type MessageVisibility = 'PUBLICA' | 'INTERNA'
 
 export type AiSuggestionKind = 'CLASSIFICACAO' | 'PRIORIDADE' | 'RESPOSTA' | 'RESUMO'
 
-export type AiSuggestionStatus = 'PENDENTE' | 'ACEITA' | 'REJEITADA'
+export type AiSuggestionStatus = 'PENDENTE' | 'ACEITA' | 'REJEITADA' | 'INVALIDA'
 
 export interface User {
   id: string
@@ -23,6 +23,11 @@ export interface User {
   role: Role
   active: boolean
   createdAt: string
+}
+
+export interface UserUpdateResponse {
+  user: User
+  releasedTickets: number
 }
 
 export interface UserRef {
