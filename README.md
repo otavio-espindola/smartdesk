@@ -99,10 +99,12 @@ docker compose up -d --build
 > *"Codespaces Access Port — You are about to access a development port..."*.
 > Clique em **Continue** — sem isso o site não carrega.
 
-> **CORS:** o navegador envia `Origin` em todo `POST`, inclusive same-origin. Por isso
-> `CORS_ALLOWED_ORIGINS` precisa incluir o domínio público do Codespace.
-> O padrão `https://*.app.github.dev` já vem no `.env.example` e no `docker-compose.yml`.
-> Se você já tinha um `.env` antigo, atualize essa linha e recrie o backend:
+> **CORS:** o navegador envia `Origin` em todo `POST`, inclusive same-origin. Além disso,
+> o proxy de portas do Codespaces **reescreve** esse header para `https://localhost:5173`
+> antes de chegar ao backend. Por isso `CORS_ALLOWED_ORIGINS` precisa conter:
+> `http://localhost:5173` (dev local), `https://localhost:5173` (proxy do Codespace)
+> e `https://*.app.github.dev` (URL pública). Esses valores já vêm no `.env.example`
+> e no `docker-compose.yml`. Se você tinha um `.env` antigo, atualize e rode:
 > ```bash
 > docker compose up -d --force-recreate backend
 > ```

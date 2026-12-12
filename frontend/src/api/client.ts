@@ -70,12 +70,16 @@ api.interceptors.response.use(
 
 export function errorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { message?: string; details?: Record<string, string> } | undefined
-    if (data?.details && Object.keys(data.details).length > 0) {
-      return Object.values(data.details).join(' ')
+    const data = error.response?.data
+    if (typeof data === 'string' && data.trim()) {
+      return data.trim() // ex.: "Invalid CORS request"
     }
-    if (data?.message) {
-      return data.message
+    const body = data as { message?: string; details?: Record<string, string> } | undefined
+    if (body?.details && Object.keys(body.details).length > 0) {
+      return Object.values(body.details).join(' ')
+    }
+    if (body?.message) {
+      return body.message
     }
     if (error.response?.status === 401) {
       return 'Sessão expirada. Entre novamente.'

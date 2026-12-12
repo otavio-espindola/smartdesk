@@ -33,6 +33,15 @@ class CorsConfigTest {
     }
 
     @Test
+    void aceitaOrigemReescritaPeloProxyDoCodespace() {
+        // O proxy de portas do Codespaces troca o Origin para https://localhost:5173.
+        CorsConfiguration config = config("http://localhost:5173,https://localhost:5173,https://*.app.github.dev");
+
+        assertEquals("https://localhost:5173", config.checkOrigin("https://localhost:5173"));
+        assertEquals("http://localhost:5173", config.checkOrigin("http://localhost:5173"));
+    }
+
+    @Test
     void ignoraEspacosEVirgulasSobrando() {
         CorsConfiguration config = config(" http://localhost:5173 , ,https://*.app.github.dev ");
 
