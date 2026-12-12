@@ -23,6 +23,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -60,7 +61,13 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource(AppProperties properties) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of(properties.getCors().getAllowedOrigins().split(",")));
+        // Padrões (ex.: https://*.app.github.dev) e origens exatas são aceitos aqui.
+        // O navegador envia Origin em todo POST, mesmo same-origin, então um deploy
+        // atrás de proxy (Codespaces, domínio próprio) precisa estar nesta lista.
+        config.setAllowedOriginPatterns(Arrays.stream(properties.getCors().getAllowedOrigins().split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
