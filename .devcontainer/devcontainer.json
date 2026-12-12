@@ -14,5 +14,6 @@
     "5432": { "label": "PostgreSQL" }
   },
   "postCreateCommand": "echo 'Tudo pronto. Rode: docker compose up --build'",
+  "postStartCommand": "docker compose up -d",
   "remoteUser": "codespace"
 }
