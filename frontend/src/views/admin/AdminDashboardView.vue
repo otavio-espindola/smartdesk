@@ -14,25 +14,70 @@ onMounted(() => store.loadAll())
 const overview = computed(() => store.overview)
 const sla = computed(() => store.sla)
 
+// Paleta editorial: terracota, azul-petróleo, ocre, oliva, argila
+const ink = '#191510'
+const muted = '#786a58'
+const hair = '#e2d8c7'
+const accent = '#b1461f'
+const navy = '#33566b'
+const palette = [accent, navy, '#8a6b3f', '#5c6650', '#8c5a52']
+
+const axisBase = {
+  axisLine: { lineStyle: { color: hair } },
+  axisTick: { show: false },
+  axisLabel: { color: muted, fontSize: 11 },
+  splitLine: { lineStyle: { color: hair, type: 'dashed' as const } }
+}
+
+const tooltipBase = {
+  backgroundColor: '#fffdf8',
+  borderColor: '#cbbda8',
+  borderWidth: 1,
+  padding: 10,
+  textStyle: { color: ink, fontSize: 12, fontFamily: '"Segoe UI", system-ui, sans-serif' },
+  extraCssText: 'border-radius:3px;box-shadow:none;'
+}
+
 const monthlyOption = computed<EChartsOption>(() => ({
-  tooltip: { trigger: 'axis' },
-  legend: { data: ['Abertos', 'Resolvidos'], bottom: 0 },
-  grid: { left: 40, right: 20, top: 20, bottom: 40 },
-  xAxis: { type: 'category', data: store.monthly.map((point) => point.month) },
-  yAxis: { type: 'value', minInterval: 1 },
+  color: palette,
+  textStyle: { fontFamily: '"Segoe UI", system-ui, sans-serif', color: ink },
+  tooltip: { ...tooltipBase, trigger: 'axis', axisPointer: { lineStyle: { color: hair } } },
+  legend: { data: ['Abertos', 'Resolvidos'], bottom: 0, icon: 'rect', itemWidth: 8, itemHeight: 8, textStyle: { color: muted, fontSize: 11 } },
+  grid: { left: 34, right: 16, top: 16, bottom: 42 },
+  xAxis: { type: 'category', data: store.monthly.map((point) => point.month), ...axisBase, splitLine: { show: false } },
+  yAxis: { type: 'value', minInterval: 1, ...axisBase, axisLine: { show: false } },
   series: [
-    { name: 'Abertos', type: 'line', smooth: true, data: store.monthly.map((point) => point.created), areaStyle: { opacity: 0.12 } },
-    { name: 'Resolvidos', type: 'line', smooth: true, data: store.monthly.map((point) => point.resolved) }
+    {
+      name: 'Abertos',
+      type: 'line',
+      symbol: 'circle',
+      symbolSize: 4,
+      lineStyle: { width: 1.6 },
+      itemStyle: { color: accent },
+      areaStyle: { color: accent, opacity: 0.06 },
+      data: store.monthly.map((point) => point.created)
+    },
+    {
+      name: 'Resolvidos',
+      type: 'line',
+      symbol: 'circle',
+      symbolSize: 4,
+      lineStyle: { width: 1.6, type: 'dashed' },
+      itemStyle: { color: navy },
+      data: store.monthly.map((point) => point.resolved)
+    }
   ]
 }))
 
 const categoryOption = computed<EChartsOption>(() => ({
-  tooltip: { trigger: 'item' },
+  color: palette,
+  textStyle: { fontFamily: '"Segoe UI", system-ui, sans-serif', color: ink },
+  tooltip: { ...tooltipBase, trigger: 'item' },
   series: [
     {
       type: 'pie',
-      radius: ['45%', '72%'],
-      itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+      radius: ['44%', '70%'],
+      itemStyle: { borderRadius: 0, borderColor: '#fffdf8', borderWidth: 2 },
       label: { show: false },
       data: store.byCategory.map((item) => ({ name: item.category, value: item.count }))
     }
@@ -40,16 +85,18 @@ const categoryOption = computed<EChartsOption>(() => ({
 }))
 
 const agentOption = computed<EChartsOption>(() => ({
-  tooltip: { trigger: 'axis' },
-  grid: { left: 110, right: 20, top: 10, bottom: 30 },
-  xAxis: { type: 'value', minInterval: 1 },
-  yAxis: { type: 'category', data: store.byAgent.map((agent) => agent.agentName) },
+  color: palette,
+  textStyle: { fontFamily: '"Segoe UI", system-ui, sans-serif', color: ink },
+  tooltip: { ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(177, 70, 31, 0.06)' } } },
+  grid: { left: 110, right: 16, top: 10, bottom: 28 },
+  xAxis: { type: 'value', minInterval: 1, ...axisBase, axisLine: { show: false } },
+  yAxis: { type: 'category', data: store.byAgent.map((agent) => agent.agentName), ...axisBase, splitLine: { show: false } },
   series: [
     {
       type: 'bar',
       data: store.byAgent.map((agent) => agent.resolved),
-      barWidth: 14,
-      itemStyle: { borderRadius: [0, 6, 6, 0] }
+      barWidth: 12,
+      itemStyle: { color: navy, borderRadius: 0 }
     }
   ]
 }))

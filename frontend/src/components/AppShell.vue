@@ -19,6 +19,15 @@ const auth = useAuthStore()
 
 const title = computed(() => (route.meta.title as string | undefined) ?? 'SmartDesk')
 const initials = computed(() => initialsOf(auth.user?.name))
+const today = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: '2-digit',
+  month: 'long'
+}).format(new Date())
+
+function navIndex(index: number): string {
+  return String(index + 1).padStart(2, '0')
+}
 
 async function logout(): Promise<void> {
   await auth.logout()
@@ -29,23 +38,20 @@ async function logout(): Promise<void> {
 <template>
   <div class="shell">
     <aside class="sidebar">
-      <div class="brand">
-        <span class="brand-mark">SD</span>
-        <div>
-          <strong>SmartDesk</strong>
-          <small>{{ props.areaLabel }}</small>
-        </div>
-      </div>
+      <RouterLink to="/" class="brand">
+        <strong>SmartDesk</strong>
+        <small>{{ props.areaLabel }}</small>
+      </RouterLink>
 
       <nav class="nav">
         <RouterLink
-          v-for="item in props.items"
+          v-for="(item, index) in props.items"
           :key="item.to"
           :to="item.to"
           class="nav-link"
           exact-active-class="active"
         >
-          <i :class="item.icon" />
+          <span class="nav-index">{{ navIndex(index) }}</span>
           <span>{{ item.label }}</span>
         </RouterLink>
       </nav>
@@ -71,6 +77,10 @@ async function logout(): Promise<void> {
 
     <main class="main">
       <header class="topbar">
+        <div class="topbar-meta">
+          <span>{{ props.areaLabel }}</span>
+          <span>{{ today }}</span>
+        </div>
         <h1>{{ title }}</h1>
       </header>
       <section class="content">

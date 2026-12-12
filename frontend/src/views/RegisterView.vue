@@ -40,45 +40,57 @@ const submit = handleSubmit(async (values) => {
 
 <template>
   <div class="auth-page">
-    <div class="auth-card">
-      <div class="auth-brand">
-        <span class="brand-mark">SD</span>
-        <div>
-          <strong>SmartDesk</strong>
-          <div class="muted small">Central de atendimento</div>
+    <div class="auth-shell">
+      <aside class="auth-aside">
+        <div class="wordmark">SmartDesk<span>.</span></div>
+        <p class="auth-aside-kicker">Cadastro</p>
+
+        <h2 class="auth-aside-title">Seu primeiro chamado em poucos minutos.</h2>
+        <p class="auth-aside-text">
+          Acompanhe cada etapa do atendimento com histórico completo, anexos e prazos
+          de SLA visíveis do início ao fim.
+        </p>
+
+        <ul class="auth-aside-list">
+          <li>Protocolo único por chamado</li>
+          <li>Histórico completo do atendimento</li>
+          <li>Prazos de SLA por prioridade</li>
+        </ul>
+      </aside>
+
+      <div class="auth-card">
+        <p class="auth-eyebrow">Cadastro</p>
+        <h1 class="auth-title">Criar conta</h1>
+        <p class="auth-sub">Cadastre-se para abrir chamados e acompanhar o atendimento.</p>
+
+        <form class="auth-form" @submit.prevent="submit">
+          <div class="field">
+            <label for="name">Nome</label>
+            <InputText id="name" v-model="name" v-bind="nameAttrs" autocomplete="name" :invalid="!!errors.name" />
+            <span v-if="errors.name" class="form-error">{{ errors.name }}</span>
+          </div>
+
+          <div class="field">
+            <label for="email">E-mail</label>
+            <InputText id="email" v-model="email" v-bind="emailAttrs" type="email" autocomplete="email" :invalid="!!errors.email" />
+            <span v-if="errors.email" class="form-error">{{ errors.email }}</span>
+          </div>
+
+          <div class="field">
+            <label for="password">Senha</label>
+            <Password id="password" v-model="password" v-bind="passwordAttrs" toggle-mask
+                      input-id="password" :invalid="!!errors.password" />
+            <span v-if="errors.password" class="form-error">{{ errors.password }}</span>
+          </div>
+
+          <div v-if="serverError" class="form-error">{{ serverError }}</div>
+
+          <Button type="submit" label="Criar conta" icon="pi pi-user-plus" :loading="isSubmitting" />
+        </form>
+
+        <div class="auth-footer">
+          Já tem conta? <RouterLink to="/login">Entrar</RouterLink>
         </div>
-      </div>
-
-      <h1 class="auth-title">Criar conta</h1>
-      <p class="auth-sub">Cadastre-se para abrir chamados e acompanhar o atendimento.</p>
-
-      <form class="auth-form" @submit.prevent="submit">
-        <div class="field">
-          <label for="name">Nome</label>
-          <InputText id="name" v-model="name" v-bind="nameAttrs" autocomplete="name" :invalid="!!errors.name" />
-          <span v-if="errors.name" class="form-error">{{ errors.name }}</span>
-        </div>
-
-        <div class="field">
-          <label for="email">E-mail</label>
-          <InputText id="email" v-model="email" v-bind="emailAttrs" type="email" autocomplete="email" :invalid="!!errors.email" />
-          <span v-if="errors.email" class="form-error">{{ errors.email }}</span>
-        </div>
-
-        <div class="field">
-          <label for="password">Senha</label>
-          <Password id="password" v-model="password" v-bind="passwordAttrs" toggle-mask
-                    input-id="password" :invalid="!!errors.password" />
-          <span v-if="errors.password" class="form-error">{{ errors.password }}</span>
-        </div>
-
-        <div v-if="serverError" class="form-error">{{ serverError }}</div>
-
-        <Button type="submit" label="Criar conta" icon="pi pi-user-plus" :loading="isSubmitting" />
-      </form>
-
-      <div class="auth-footer">
-        Já tem conta? <RouterLink to="/login">Entrar</RouterLink>
       </div>
     </div>
   </div>
