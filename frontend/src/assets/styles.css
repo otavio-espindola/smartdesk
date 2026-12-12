@@ -1295,7 +1295,17 @@ a:hover {
   }
 
   .sidebar-footer {
-    display: none;
+    display: block;
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .p-datatable-table-container {
+    overflow-x: auto;
+  }
+
+  .p-datatable .p-datatable-table {
+    min-width: 720px;
   }
 
   .topbar {
