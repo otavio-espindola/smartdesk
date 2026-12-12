@@ -1,6 +1,5 @@
 package com.smartdesk.users;
 
-import com.smartdesk.audit.AuditService;
 import com.smartdesk.common.api.ApiException;
 import com.smartdesk.users.UserDtos.UpdateUserRequest;
 import com.smartdesk.users.UserDtos.UserUpdateResponse;
@@ -25,7 +24,7 @@ class UserServiceRulesTest {
     private final UserRepository users = mock(UserRepository.class);
     private final UserTicketReleasePort ticketRelease = mock(UserTicketReleasePort.class);
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
-    private final AuditService audit = mock(AuditService.class);
+    private final UserAuditPort audit = mock(UserAuditPort.class);
     private final UserService service = new UserService(users, ticketRelease, passwordEncoder, audit);
 
     @Test

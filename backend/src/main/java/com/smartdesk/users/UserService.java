@@ -1,6 +1,5 @@
 package com.smartdesk.users;
 
-import com.smartdesk.audit.AuditService;
 import com.smartdesk.common.api.ApiException;
 import com.smartdesk.common.api.PageResponse;
 import com.smartdesk.users.UserDtos.CreateUserRequest;
@@ -23,14 +22,14 @@ public class UserService {
     private final UserRepository users;
     private final UserTicketReleasePort ticketRelease;
     private final PasswordEncoder passwordEncoder;
-    private final AuditService auditService;
+    private final UserAuditPort audit;
 
     public UserService(UserRepository users, UserTicketReleasePort ticketRelease,
-                       PasswordEncoder passwordEncoder, AuditService auditService) {
+                       PasswordEncoder passwordEncoder, UserAuditPort audit) {
         this.users = users;
         this.ticketRelease = ticketRelease;
         this.passwordEncoder = passwordEncoder;
-        this.auditService = auditService;
+        this.audit = audit;
     }
 
     public PageResponse<UserResponse> list(String search, Role role, Boolean active, Pageable pageable) {
@@ -67,7 +66,7 @@ public class UserService {
         user.setRole(request.role());
         user.setActive(true);
         users.save(user);
-        auditService.log(actor, null, "USUARIO_CRIADO",
+        audit.log(actor, null, "USUARIO_CRIADO",
                 Map.of("userId", user.getId().toString(), "role", user.getRole().name()));
         return UserResponse.from(user);
     }
@@ -115,7 +114,7 @@ public class UserService {
         details.put("fromActive", oldActive);
         details.put("toActive", newActive);
         details.put("releasedTickets", releasedTickets);
-        auditService.log(actor, null, "USUARIO_ATUALIZADO", details);
+        audit.log(actor, null, "USUARIO_ATUALIZADO", details);
 
         return new UserUpdateResponse(UserResponse.from(user), releasedTickets);
     }

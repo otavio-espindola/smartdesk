@@ -59,6 +59,14 @@ arredondados genéricos.
 | Testes | JUnit 5, Mockito, Testcontainers, ArchUnit, Vitest, Playwright |
 | Infra | Docker Compose, GitHub Actions, Dev Container (Codespaces) |
 
+## Segurança e produção
+
+- A demo local usa as credenciais seed apenas com `SEED_ENABLED=true`.
+- Nunca use o `JWT_SECRET` de demonstração fora da máquina local.
+- Para iniciar o perfil produtivo: copie `.env.example` para `.env`, defina `JWT_SECRET`, `DB_USERNAME`, `DB_PASSWORD` e `CORS_ALLOWED_ORIGINS`, depois execute `docker compose -f docker-compose.prod.yml up -d --build`.
+- O profile `prod` desabilita Swagger/seed, exige cookie seguro e falha o boot quando a configuração é insegura.
+- PostgreSQL e backend não são publicados diretamente pelo compose de produção; apenas o frontend expõe a porta HTTP 80 (recomenda-se TLS terminado por proxy reverso).
+
 ## Arquitetura
 
 ```
