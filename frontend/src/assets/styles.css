@@ -1081,6 +1081,10 @@ a:hover {
   background: #f9f4ea !important;
 }
 
+.queue-table .p-datatable-tbody > tr {
+  cursor: pointer;
+}
+
 .p-datatable .p-datatable-tbody > tr.p-highlight > td,
 .p-datatable .p-datatable-tbody > tr[aria-selected="true"] > td {
   background: var(--sd-accent-soft) !important;

@@ -77,7 +77,7 @@ function openTicket(event: { data: TicketSummary }): void {
 
     <div class="card">
       <DataTable :value="store.list" :loading="store.loading" data-key="id" striped-rows
-                 selection-mode="single" @row-click="openTicket">
+                 class="queue-table" selection-mode="single" @row-click="openTicket">
         <Column header="Protocolo" style="min-width: 118px">
           <template #body="{ data }"><span class="protocol">{{ data.protocol }}</span></template>
         </Column>
@@ -100,11 +100,6 @@ function openTicket(event: { data: TicketSummary }): void {
               <Tag v-if="data.overdue" value="Atrasado" severity="danger" />
               <span class="muted small">{{ formatDateTime(data.slaDueAt) }}</span>
             </div>
-          </template>
-        </Column>
-        <Column header="" style="width: 76px">
-          <template #body="{ data }">
-            <Button label="Atender" size="small" text @click.stop="router.push(`/desk/tickets/${data.id}`)" />
           </template>
         </Column>
         <template #empty>
