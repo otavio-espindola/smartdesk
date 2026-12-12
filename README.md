@@ -7,6 +7,18 @@ Projeto pessoal de portfólio: sistema completo, porém sem a complexidade opera
 de um produto empresarial. Backend Java + Spring Boot, frontend Vue 3 + TypeScript,
 PostgreSQL, autenticação JWT e IA com aprovação humana.
 
+## Interface
+
+Visual editorial: papel quente, fios de 1px, tipografia serifada nos títulos e um único
+acento terracota para urgência e estado. Sem gradientes, sombras difusas ou cartões
+arredondados genéricos.
+
+| Acesso | Indicadores |
+|---|---|
+| ![Tela de acesso](docs/screenshots/login.png) | ![Painel de indicadores](docs/screenshots/dashboard.png) |
+
+![Fila de atendimento](docs/screenshots/fila.png)
+
 ## Funcionalidades
 
 **Usuários e acesso**
