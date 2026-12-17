@@ -13,6 +13,10 @@ test.describe('Fluxo administrativo de usuários', () => {
     await expect(page.getByRole('button', { name: 'Novo usuário' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Usuários' })).toBeVisible()
 
+    const search = page.getByPlaceholder('Buscar por nome ou e-mail')
+    await search.fill('bruno@smartdesk.dev')
+    await search.press('Enter')
+
     const brunoRow = page.locator('tr', { hasText: 'bruno@smartdesk.dev' })
     await expect(brunoRow).toBeVisible()
     await brunoRow.getByRole('button', { name: 'Editar' }).click()
