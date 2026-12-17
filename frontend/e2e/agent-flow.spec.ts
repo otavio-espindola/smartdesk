@@ -9,7 +9,9 @@ test.describe('Fluxo do atendente', () => {
 
     await expect(page).toHaveURL(/\/desk/)
 
-    await page.getByRole('button', { name: 'Atender' }).first().click()
+    const firstTicket = page.locator('.queue-table tbody tr').first()
+    await expect(firstTicket).toBeVisible()
+    await firstTicket.click()
     await expect(page).toHaveURL(/\/desk\/tickets\//)
 
     // atendente não pode cancelar chamados (regra do backend) — o botão não deve aparecer

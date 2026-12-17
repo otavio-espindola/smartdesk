@@ -13,10 +13,17 @@ test.describe('Fluxo administrativo de usuários', () => {
     await expect(page.getByRole('button', { name: 'Novo usuário' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Usuários' })).toBeVisible()
 
-    const editButtons = page.getByRole('button', { name: 'Editar' })
-    await expect(editButtons.first()).toBeVisible()
-    await editButtons.first().click()
+    const brunoRow = page.locator('tr', { hasText: 'bruno@smartdesk.dev' })
+    await expect(brunoRow).toBeVisible()
+    await brunoRow.getByRole('button', { name: 'Editar' }).click()
 
-    await expect(page.getByText(/chamados abertos deste usuário/i)).toBeVisible()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    const warning = dialog.getByText(/chamados abertos deste usuário/i)
+    await expect(warning).toBeHidden()
+
+    // desativar um atendente devolve os chamados dele para a fila
+    await dialog.locator('#user-active').click({ force: true })
+    await expect(warning).toBeVisible()
   })
 })
