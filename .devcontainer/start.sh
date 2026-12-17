@@ -3,15 +3,28 @@ set -euo pipefail
 
 cd /workspaces/smartdesk
 
-for attempt in $(seq 1 30); do
+ensure_docker() {
   if docker info >/dev/null 2>&1; then
-    break
+    return 0
   fi
-  echo "Aguardando Docker (${attempt}/30)..."
-  sleep 2
-done
 
-if ! docker info >/dev/null 2>&1; then
+  # No Codespaces o daemon do Docker pode não subir sozinho após um restart.
+  if [ -x /usr/local/share/docker-init.sh ]; then
+    echo "Iniciando daemon do Docker..."
+    sudo /usr/local/share/docker-init.sh >/tmp/docker-init.log 2>&1 || true
+  fi
+
+  for attempt in $(seq 1 30); do
+    if docker info >/dev/null 2>&1; then
+      return 0
+    fi
+    echo "Aguardando Docker (${attempt}/30)..."
+    sleep 2
+  done
+  return 1
+}
+
+if ! ensure_docker; then
   echo "Docker indisponível; a aplicação não foi iniciada." >&2
   exit 1
 fi

@@ -9,7 +9,7 @@
   },
   "forwardPorts": [5173, 8080, 5432],
   "portsAttributes": {
-    "5173": { "label": "SmartDesk (SPA)" },
+    "5173": { "label": "SmartDesk (SPA)", "visibility": "public" },
     "8080": { "label": "SmartDesk API / Swagger" },
     "5432": { "label": "PostgreSQL" }
   },
