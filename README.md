@@ -1,5 +1,9 @@
 # SmartDesk
 
+[![CI](https://github.com/otavio-espindola/smartdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/otavio-espindola/smartdesk/actions/workflows/ci.yml)
+
+**Demo pública:** [smartdesk-demo-96x5g9xrrqv53pq45-5173.app.github.dev](https://smartdesk-demo-96x5g9xrrqv53pq45-5173.app.github.dev) — na primeira abertura o GitHub exibe um aviso de acesso ao Codespaces; clique em **Continue**. Use uma das contas de demonstração abaixo.
+
 Central de atendimento (helpdesk) com **IA assistiva**: clientes abrem e acompanham
 chamados, atendentes gerenciam a fila e administradores medem o serviço.
 
@@ -18,6 +22,10 @@ arredondados genéricos.
 | ![Tela de acesso](docs/screenshots/login.png) | ![Painel de indicadores](docs/screenshots/dashboard.png) |
 
 ![Fila de atendimento](docs/screenshots/fila.png)
+
+### Fluxo principal — abrir chamado, IA sugerir, atendente aceitar
+
+![Cliente abre um chamado; atendente assume e aceita as sugestões da IA](docs/media/fluxo-chamado-ia.gif)
 
 ## Funcionalidades
 
@@ -55,7 +63,7 @@ arredondados genéricos.
 | Backend | Java 21, Spring Boot 3.5 (Web, Security, Data JPA, Validation), Flyway |
 | Banco | PostgreSQL 16 |
 | Frontend | Vue 3, TypeScript, Vite, Pinia, Vue Router, PrimeVue, ECharts |
-| IA | Spring AI-free: `AiProvider` + API compatível com OpenAI |
+| IA | Sem Spring AI: interface própria `AiProvider` + API compatível com OpenAI |
 | Testes | JUnit 5, Mockito, Testcontainers, ArchUnit, Vitest, Playwright |
 | Infra | Docker Compose, GitHub Actions, Dev Container (Codespaces) |
 
@@ -66,6 +74,19 @@ arredondados genéricos.
 - Para iniciar o perfil produtivo: copie `.env.example` para `.env`, defina `JWT_SECRET`, `DB_USERNAME`, `DB_PASSWORD` e `CORS_ALLOWED_ORIGINS`, depois execute `docker compose -f docker-compose.prod.yml up -d --build`.
 - O profile `prod` desabilita Swagger/seed, exige cookie seguro e falha o boot quando a configuração é insegura.
 - PostgreSQL e backend não são publicados diretamente pelo compose de produção; apenas o frontend expõe a porta HTTP 80 (recomenda-se TLS terminado por proxy reverso).
+
+### Deploy público (Render + Neon)
+
+O repositório traz um blueprint (`render.yaml`) e uma imagem única (`Dockerfile.render`) com SPA, API e nginx na mesma origem.
+
+1. Crie um PostgreSQL no [Neon](https://neon.tech) e copie host, banco, usuário e senha.
+2. No [Render](https://render.com), escolha **New → Blueprint**, selecione este repositório e preencha:
+   - `DB_URL`: `jdbc:postgresql://<host-do-neon>/<banco>?sslmode=require`
+   - `DB_USERNAME` e `DB_PASSWORD`: credenciais do Neon
+3. O blueprint usa o profile `demo` (dados de demonstração via seed, cookie seguro e `JWT_SECRET` gerado pelo Render). O primeiro deploy roda as migrações Flyway e popula o banco.
+4. No plano gratuito o serviço hiberna após inatividade; a primeira visita pode levar cerca de um minuto.
+
+Para gerar a imagem localmente: `docker build -f Dockerfile.render -t smartdesk-demo .`
 
 ## Arquitetura
 
@@ -230,4 +251,4 @@ Bearer no Swagger.
 - Base de conhecimento + RAG (pgvector) com citação da fonte na resposta sugerida.
 - Notificações por e-mail.
 - Exportação de indicadores em CSV.
-- Deploy público de demonstração (Render/Fly + Neon + storage S3/R2).
+- Storage S3/R2 para anexos em produção.

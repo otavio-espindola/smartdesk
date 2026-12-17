@@ -1,0 +1,13 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+server:
+  forward-headers-strategy: framework
+
+app:
+  jwt:
+    refresh-cookie-secure: ${COOKIE_SECURE:true}
+  seed:
+    enabled: ${SEED_ENABLED:true}
