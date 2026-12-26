@@ -2,6 +2,9 @@
 set -eu
 
 JAVA_OPTS="${JAVA_OPTS:--XX:MaxRAMPercentage=65 -XX:+UseSerialGC}"
+PORT="${PORT:-80}"
+
+envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
 
 # shellcheck disable=SC2086
 java $JAVA_OPTS -jar /app/app.jar &

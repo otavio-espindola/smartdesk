@@ -16,7 +16,7 @@ COPY backend/src ./src
 RUN mvn -q -B package -DskipTests
 
 FROM nginx:1.27-alpine
-RUN apk add --no-cache openjdk21-jre-headless curl
+RUN apk add --no-cache openjdk21-jre-headless curl gettext
 WORKDIR /app
 COPY --from=backend /app/target/*.jar /app/app.jar
 COPY --from=frontend /app/dist /usr/share/nginx/html
