@@ -2,9 +2,7 @@
 
 [![CI](https://github.com/otavio-espindola/smartdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/otavio-espindola/smartdesk/actions/workflows/ci.yml)
 
-**Demo pública:** [smartdesk-demo.onrender.com](https://smartdesk-demo.onrender.com) — hospedada no Render com PostgreSQL no Neon. No plano gratuito o serviço hiberna após inatividade, então a primeira visita pode levar cerca de um minuto. Use uma das contas de demonstração abaixo.
-
-> Alternativa via Codespaces: [smartdesk-demo-96x5g9xrrqv53pq45-5173.app.github.dev](https://smartdesk-demo-96x5g9xrrqv53pq45-5173.app.github.dev) (na primeira abertura o GitHub exibe um aviso de acesso; clique em **Continue**).
+**Demo pública:** [smartdesk-demo.onrender.com](https://smartdesk-demo.onrender.com) — hospedada no Render com PostgreSQL no Neon. No plano gratuito o serviço hiberna após inatividade, então a primeira visita pode levar alguns minutos. Use uma das contas de demonstração abaixo.
 
 Central de atendimento (helpdesk) com **IA assistiva**: clientes abrem e acompanham
 chamados, atendentes gerenciam a fila e administradores medem o serviço.
@@ -86,7 +84,7 @@ O repositório traz um blueprint (`render.yaml`) e uma imagem única (`Dockerfil
    - `DB_URL`: `jdbc:postgresql://<host-do-neon>/<banco>?sslmode=require`
    - `DB_USERNAME` e `DB_PASSWORD`: credenciais do Neon
 3. O blueprint usa o profile `demo` (dados de demonstração via seed, cookie seguro e `JWT_SECRET` gerado pelo Render). O primeiro deploy roda as migrações Flyway e popula o banco.
-4. No plano gratuito o serviço hiberna após inatividade; a primeira visita pode levar cerca de um minuto.
+4. No plano gratuito o serviço hiberna após inatividade; a primeira visita pode levar alguns minutos.
 
 Para gerar a imagem localmente: `docker build -f Dockerfile.render -t smartdesk-demo .`
 
