@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/otavio-espindola/smartdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/otavio-espindola/smartdesk/actions/workflows/ci.yml)
 
-**Demo pública:** [smartdesk-demo-96x5g9xrrqv53pq45-5173.app.github.dev](https://smartdesk-demo-96x5g9xrrqv53pq45-5173.app.github.dev) — na primeira abertura o GitHub exibe um aviso de acesso ao Codespaces; clique em **Continue**. Use uma das contas de demonstração abaixo.
+**Demo pública:** [smartdesk-demo.onrender.com](https://smartdesk-demo.onrender.com) — hospedada no Render com PostgreSQL no Neon. No plano gratuito o serviço hiberna após inatividade, então a primeira visita pode levar cerca de um minuto. Use uma das contas de demonstração abaixo.
+
+> Alternativa via Codespaces: [smartdesk-demo-96x5g9xrrqv53pq45-5173.app.github.dev](https://smartdesk-demo-96x5g9xrrqv53pq45-5173.app.github.dev) (na primeira abertura o GitHub exibe um aviso de acesso; clique em **Continue**).
 
 Central de atendimento (helpdesk) com **IA assistiva**: clientes abrem e acompanham
 chamados, atendentes gerenciam a fila e administradores medem o serviço.
